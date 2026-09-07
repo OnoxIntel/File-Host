@@ -163,6 +163,7 @@ function isDescendant(parentId, childId) {
 }
 
 function slugify(s) { return s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''); }
+function sanitizeForPath(s) { return s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-zA-Z0-9._-]/g, '_'); }
 
 function navigateToFolder(id, updateUrl = true) {
   currentFolder = id || null;
@@ -409,7 +410,8 @@ uploadForm.addEventListener('submit', async e => {
   try {
     for (const file of selectedFiles) {
       const ready = await prepareFile(file);
-      const path = `${Date.now()}_${Math.random().toString(36).slice(2)}_${ready.name}`;
+      const safeName = sanitizeForPath(ready.name);
+      const path = `${Date.now()}_${Math.random().toString(36).slice(2)}_${safeName}`;
       const { error: ue } = await supabase.storage.from(BUCKET).upload(path, ready, { cacheControl: '31536000', upsert: false });
       if (ue) throw ue;
       const url = publicUrl(path);
